@@ -29,7 +29,8 @@ class GaussianNaiveBayes:
         prior_pos= None
         prior_neg =None
         # ========================= EDIT HERE =========================
-        pass
+        prior_pos = (data == 1).sum() / len(data)
+        prior_neg = (data == 0).sum() / len(data)
         # =============================================================
         return prior_pos, prior_neg
 
@@ -94,12 +95,23 @@ class GaussianNaiveBayes:
 
                     # ========================= EDIT HERE =========================
                     # Hint: Don't forget to use Laplacian correction
-                    pass
+
+                    # trying to calculate the probability of the feature value
+                    # given the class = 1. The formula is:
+                    # P(x_i | class = 1) = (count of x_i in class 1 + 1) / (total count of class 1 + number of unique attributes)
+                    k = self.num_of_attr[idx]
+                    prob = (cnt + 1) / (len(pos_col_data) + k)
                     # =============================================================
                     self.prob_given_pos[f"{fname}_{attr}"] = round(prob, 4)
             else:
                 # ========================= EDIT HERE =========================
-                pass
+                # Calculate the mean and std of the feature given the class:
+                # mean:
+                mean = pos_col_data.mean()
+
+                # std:
+                std = pos_col_data.std(ddof=0)
+                std = max(std, 1e-4) # again, Keep standard deviations positive (at least 1e-4)
                 # =============================================================
                 self.prob_given_pos[f"{fname}_mean"] = round(mean, 4)
                 self.prob_given_pos[f"{fname}_std"] = round(std, 4)
@@ -114,12 +126,23 @@ class GaussianNaiveBayes:
                     attr = str(int(attr)) if type(attr) == np.float64 else attr
                     # ========================= EDIT HERE =========================
                     # Hint: Don't forget to use Laplacian correction
-                    pass
+
+                    # trying to calculate the probability of the feature value
+                    # given the class = 0. The formula is:
+                    # P(x_i | class = 0) = (count of x_i in class 0 + 1) / (total count of class 0 + number of unique attributes)
+                    k = self.num_of_attr[idx]
+                    prob = (cnt + 1) / (len(neg_col_data) + k)
                     # =============================================================
                     self.prob_given_neg[f"{fname}_{attr}"] = round(prob, 4)
             else:
                 # ========================= EDIT HERE =========================
-                pass
+                # Calculate the mean and std of the feature given the class:
+                # mean:
+                mean = neg_col_data.mean()
+
+                # std:
+                std = neg_col_data.std(ddof=0)
+                std = max(std, 1e-4) # again, Keep standard deviations positive (at least 1e-4)
                 # =============================================================
                 self.prob_given_neg[f"{fname}_mean"] = round(mean, 4)
                 self.prob_given_neg[f"{fname}_std"] = round(std, 4)
@@ -163,14 +186,31 @@ class GaussianNaiveBayes:
 
                     # ========================= EDIT HERE =========================
                     # Get the probability of the feature value given the class
-                    pass
+                    
+                    # If the key is in the dict, use the value
+                    pos_prob = 0
+                    neg_prob = 0
+                    k = self.num_of_attr[feature_idx]
+                    if self.prob_given_pos.get(f"{fname}_{val}", 0) > 0:
+                        pos_prob = self.prob_given_pos[f"{fname}_{val}"]
+                    else:
+                        num_pos = len(self.df[self.df['Label'] == 1])
+                        pos_prob = 1 / (num_pos + k)
+                    if self.prob_given_neg.get(f"{fname}_{val}", 0) > 0:
+                        neg_prob = self.prob_given_neg[f"{fname}_{val}"]
                     # If the key is not in the dict, use Laplacian correction
+                    else:
+                        num_neg = len(self.df[self.df['Label'] == 0])
+                        neg_prob = 1 / (num_neg + k)     
                     # =============================================================
                 # Numerical feature
                 else:
                     # ========================= EDIT HERE =========================
                     # Get the mean and std of the feature given the class
-                    pass
+                    pos_mean = self.prob_given_pos[f"{fname}_mean"]
+                    pos_std = self.prob_given_pos[f"{fname}_std"]
+                    neg_mean = self.prob_given_neg[f"{fname}_mean"]
+                    neg_std = self.prob_given_neg[f"{fname}_std"]
                     # =============================================================
 
                     # Calculate the probability of the feature value given the class using Gaussian distribution
@@ -179,12 +219,16 @@ class GaussianNaiveBayes:
 
                 # ========================= EDIT HERE =========================
                 # Get posterior using Bayes rule - Likelihood
-                pass
+                # P(x | c) -> 독립임을 가정하고 곱해준다!
+                pos_posterior *= pos_prob
+                neg_posterior *= neg_prob
                 # =============================================================
 
             # ========================= EDIT HERE =========================
             # Get posterior using Bayes rule - Prior probability
-            pass
+            # posterior, P(c|x) ∝ P(x|c) × P(c)
+            pos_posterior = pos_posterior * self.prior_pos
+            neg_posterior = neg_posterior * self.prior_neg
             # =============================================================
 
             # Final prediction
@@ -206,6 +250,7 @@ class GaussianNaiveBayes:
         Calculate the probability of x given mean and std using Gaussian distribution.
         """
         # ========================= EDIT HERE =========================
-        pass
+        # p(x|μ,σ²) = 1/√(2πσ²) · exp(−(x−μ)²/(2σ²))
+        ret = (1 / (np.sqrt(2 * np.pi * std ** 2))) * np.exp(-((x - mean) ** 2) / (2 * std ** 2))
         # =============================================================
         return ret

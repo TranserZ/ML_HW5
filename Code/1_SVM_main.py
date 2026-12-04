@@ -20,8 +20,8 @@ def main():
     - kernel: 'linear', 'poly', 'rbf', 'sigmoid' (default=rbf)
     
     """
-    C = 1.0  # SVM regularization parameter (C must be positive)
-    kernel = 'rbf' # 'linear', 'poly', 'rbf', 'sigmoid'
+    C = 1  # SVM regularization parameter (C must be positive)
+    kernel = 'sigmoid' # 'linear', 'poly', 'rbf', 'sigmoid'
     degree = 3 # degree of polynomial kernel function
     # =============================================================
     

@@ -1,0 +1,2 @@
+cd ~/2026_2/introduction_to_ML/ML_HW5
+source .venv/bin/activate

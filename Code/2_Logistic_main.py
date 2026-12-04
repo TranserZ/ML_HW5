@@ -25,7 +25,7 @@ def main():
     output feature | Label 
 
     """
-    DATA_NAME = "Dataset1"  # 'Dataset1', 'Dataset2', 
+    DATA_NAME = "Dataset2"  # 'Dataset1', 'Dataset2', 
     # =============================================================
 
     data_dir = {"Dataset1": "data1", "Dataset2": "data2" }
